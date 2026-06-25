@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBOTOP – Instant Player Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #040c1e;
+      --bg2:       #071428;
+      --card:      #0b1a35;
+      --card2:     #0d1f3e;
+      --blue:      #00b4ff;
+      --blue-dim:  #0066cc;
+      --cyan:      #00e5ff;
+      --white:     #ffffff;
+      --gray:      #8a9bbf;
+      --green:     #00e676;
+      --red:       #ff3d3d;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      background: rgba(4, 12, 30, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 180, 255, 0.1);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #005fff, #00b4ff);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+
+    .live-support-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: 1px solid rgba(0, 180, 255, 0.5);
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+
+    .live-support-btn:hover {
+      border-color: var(--blue);
+      background: rgba(0, 180, 255, 0.1);
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse-red 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      padding: 100px 32px 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-left { display: flex; flex-direction: column; gap: 24px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid rgba(0, 180, 255, 0.4);
+      border-radius: 20px;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .hero-heading {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--white);
+      letter-spacing: -0.5px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--gray);
+      max-width: 340px;
+    }
+
+    .games-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 22px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 22px;
+      width: fit-content;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--white);
+      background: transparent;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .games-btn:hover { border-color: var(--blue); background: rgba(0,180,255,0.08); }
+
+    .coming-soon-hero {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 2px;
+      text-shadow:
+        0 0 20px rgba(0,180,255,0.6),
+        0 0 40px rgba(0,180,255,0.3);
+    }
+
+    /* Hero Right – image panel */
+    .hero-right {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-image-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      border: 1px solid rgba(0, 180, 255, 0.35);
+      overflow: hidden;
+      box-shadow:
+        0 0 60px rgba(0, 100, 255, 0.25),
+        0 0 120px rgba(0, 50, 200, 0.15);
+      background: linear-gradient(160deg, #071428 0%, #040c1e 100%);
+    }
+
+    .hero-image-wrapper img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Fallback banner when no image is provided */
+    .hero-banner-fallback {
+      width: 100%;
+      aspect-ratio: 9/16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 24px;
+      background: linear-gradient(160deg, #071a40 0%, #040c1e 100%);
+    }
+
+    .banner-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(28px, 6vw, 52px);
+      font-weight: 900;
+      color: var(--blue);
+      text-align: center;
+      text-shadow: 0 0 30px rgba(0,180,255,0.8);
+      letter-spacing: 2px;
+    }
+
+    .banner-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(20px, 4vw, 30px);
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .phones-mock {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-end;
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .phone {
+      background: #060f25;
+      border: 1.5px solid rgba(0,180,255,0.4);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,100,255,0.3);
+    }
+
+    .phone-left { width: 130px; }
+    .phone-right { width: 110px; }
+
+    .phone-screen {
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .phone-icon {
+      background: rgba(0,100,255,0.15);
+      border: 1px solid rgba(0,180,255,0.25);
+      border-radius: 10px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .phone-right-screen {
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 200px;
+    }
+
+    .success-circle {
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,50,150,0.3);
+      box-shadow: 0 0 20px rgba(0,180,255,0.5);
+    }
+
+    .success-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+
+    .banner-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: rgba(0,180,255,0.2);
+      border: 1px solid rgba(0,180,255,0.3);
+      border-radius: 14px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .banner-stat {
+      background: rgba(7, 20, 50, 0.9);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .banner-stat svg { color: var(--blue); }
+
+    .banner-stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .banner-stat-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 32px;
+      border: 1px solid rgba(0,180,255,0.4);
+      border-radius: 30px;
+      background: rgba(0,30,80,0.6);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--white);
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--card);
+      border-top: 1px solid rgba(0,180,255,0.15);
+      border-bottom: 1px solid rgba(0,180,255,0.15);
+    }
+
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 36px 32px;
+      gap: 1px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0 20px;
+      border-right: 1px solid rgba(0,180,255,0.15);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-icon {
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* ── FEATURES SECTION ── */
+    .features {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 32px;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .section-sub {
+      text-align: center;
+      font-size: 15px;
+      color: var(--gray);
+      max-width: 500px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid rgba(0,180,255,0.15);
+      border-radius: 16px;
+      padding: 28px 22px;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(0,180,255,0.5);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,100,255,0.15);
+    }
+
+    .feature-icon {
+      color: var(--blue);
+      margin-bottom: 18px;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ── STEPS SECTION ── */
+    .steps-section {
+      padding: 0 32px 80px;
+    }
+
+    .steps-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid rgba(0,180,255,0.15);
+      border-radius: 24px;
+      padding: 56px 48px;
+    }
+
+    .steps-section .section-heading {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step-card {
+      background: var(--card2);
+      border: 1px solid rgba(0,180,255,0.12);
+      border-radius: 16px;
+      padding: 28px 24px;
+      transition: border-color 0.25s;
+    }
+
+    .step-card:hover { border-color: rgba(0,180,255,0.4); }
+
+    .step-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.65;
+    }
+
+    /* ── COMING SOON FOOTER ── */
+    .coming-soon-section {
+      text-align: center;
+      padding: 60px 32px 80px;
+    }
+
+    .coming-soon-big {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(32px, 5vw, 60px);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 4px;
+      text-shadow:
+        0 0 30px rgba(0,180,255,0.5),
+        0 0 60px rgba(0,100,255,0.25);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 90px; }
+      .hero-sub { max-width: 100%; }
+      .badge, .games-btn { margin: 0 auto; }
+      .coming-soon-hero { text-align: center; }
+      .hero-right { display: none; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: 1fr; }
+      .steps-inner { padding: 36px 24px; }
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 12px 20px; }
+      .hero { padding: 90px 20px 40px; }
+      .features { padding: 60px 20px; }
+      .steps-section { padding: 0 20px 60px; }
+      .stats-inner { padding: 28px 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .stat-value { font-size: 28px; }
+    }
+
+    /* Glow background effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,80,200,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,50,180,0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav, .hero, .stats-bar, .features, .steps-section, .coming-soon-section {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="logo-icon">
+        <!-- Lightning bolt SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M13 2L4.5 13.5H11L10 22L20.5 10H13.5L13 2Z" fill="white"/>
+        </svg>
+      </div>
+    </a>
+    <a href="#" class="live-support-btn">
+      <span class="live-dot"></span>
+      Live Support
+    </a>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="badge">
+        <!-- Headset icon -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+        </svg>
+        24/7 Player Support
+      </div>
+
+      <h1 class="hero-heading">Instant<br>help every<br>day, all day.</h1>
+
+      <p class="hero-sub">
+        Connect with live agents, resolve issues, and get back into 800+ games with fast, confident assistance whenever you need it.
+      </p>
+
+      <button class="games-btn">800+ Games</button>
+
+      <div class="coming-soon-hero">COMING SOON!</div>
+    </div>
+
+    <div class="hero-right">
+      <!--
+        REPLACE THIS PLACEHOLDER with the SBOTOP hero image.
+        Save your hero image as "hero-banner.png" in the same folder as index.html,
+        then uncomment the <img> tag below and remove the .hero-banner-fallback div.
+
+        <img src="hero-banner.png" alt="SBOTOP Instant Support" />
+      -->
+      <div class="hero-image-wrapper">
+        <div class="hero-banner-fallback">
+          <div class="banner-brand">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+              <path d="M13 2L4.5 13.5H11L10 22L20.5 10H13.5L13 2Z"/>
+            </svg>
+            SBOTOP
+          </div>
+          <div class="banner-title">INSTANT!</div>
+
+          <div class="phones-mock">
+            <div class="phone phone-left">
+              <div class="phone-screen">
+                <div class="phone-icon">🎮</div>
+                <div class="phone-icon">🏆</div>
+                <div class="phone-icon">🧩</div>
+                <div class="phone-icon">⭐</div>
+                <div class="phone-icon">🎯</div>
+                <div class="phone-icon">⚽</div>
+                <div class="phone-icon">🎧</div>
+                <div class="phone-icon">⚡</div>
+                <div class="phone-icon">🕹️</div>
+                <div class="phone-icon">👥</div>
+              </div>
+            </div>
+            <div class="phone phone-right">
+              <div class="phone-right-screen">
+                <div class="success-circle">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
+                    <path d="M13 2L4.5 13.5H11L10 22L20.5 10H13.5L13 2Z"/>
+                  </svg>
+                </div>
+                <div class="success-text">SUCCESSFUL</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner-stats">
+            <div class="banner-stat">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+              </svg>
+              <span class="banner-stat-val">24/7</span>
+              <span class="banner-stat-label">Support</span>
+            </div>
+            <div class="banner-stat">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <span class="banner-stat-val">100K+</span>
+              <span class="banner-stat-label">Users</span>
+            </div>
+            <div class="banner-stat">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              <span class="banner-stat-val">Instant</span>
+              <span class="banner-stat-label">Response</span>
+            </div>
+          </div>
+
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            LIVE
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS BAR ── -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+        </div>
+        <div class="stat-value">24/7</div>
+        <div class="stat-label">Support</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-value">100K+</div>
+        <div class="stat-label">Users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="stat-value">INSTANT</div>
+        <div class="stat-label">Response</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FEATURES ── -->
+  <section class="features">
+    <p class="section-label">Player Care Center</p>
+    <h2 class="section-heading">Built for <span style="color:var(--blue)">YOU</span></h2>
+    <p class="section-sub">Every interaction is designed to feel fast, clear, and always available.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <path d="M6 12h.01M18 12h.01"/>
+          </svg>
+        </div>
+        <div class="feature-title">800+ games covered</div>
+        <div class="feature-desc">Get answers arcade, and live play.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div class="feature-title">Successful outcomes</div>
+        <div class="feature-desc">Clear status checks and guided steps help you finish requests with confidence.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="feature-title">Always-on agents</div>
+        <div class="feature-desc">Support is available around the clock.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00b4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="feature-title">Secure assistance</div>
+        <div class="feature-desc">Guidance stays structured, private, and easy to follow.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STEPS ── -->
+  <section class="steps-section">
+    <div class="steps-inner">
+      <h2 class="section-heading">Support in three fast steps</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-title">Open live support</div>
+          <div class="step-desc">Tap support and describe what you need—account, games, deposits, or withdrawals.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-title">Get guided checks</div>
+          <div class="step-desc">Agents walk you through the right confirmation steps and keep the status clear.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-title">Return to play</div>
+          <div class="step-desc">Resolve the issue, confirm success, and jump back into your next live session.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMING SOON ── -->
+  <section class="coming-soon-section">
+    <div class="coming-soon-big">COMING SOON!</div>
+  </section>
+
+</body>
+</html>
